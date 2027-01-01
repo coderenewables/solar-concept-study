@@ -1,0 +1,55 @@
+{
+ "source": "NREL-PySAM 8.0.0",
+ "cases": [
+  {
+   "name": "chile_fixed_hjt",
+   "lat": -23.5,
+   "lon": -69.2,
+   "cfg": {
+    "mount": "fixed",
+    "module": "hjt",
+    "dcMWp": 110
+   },
+   "annual_energy": 189993434.78215367
+  },
+  {
+   "name": "chile_tracker_perc",
+   "lat": -23.5,
+   "lon": -69.2,
+   "cfg": {
+    "module": "perc",
+    "gcr": 0.45
+   },
+   "annual_energy": 246980820.06100437
+  },
+  {
+   "name": "india_cdte_fixed",
+   "lat": 9.17,
+   "lon": 77.87,
+   "cfg": {
+    "mount": "fixed",
+    "module": "cdte"
+   },
+   "annual_energy": 217166839.72254372
+  },
+  {
+   "name": "india_fixed",
+   "lat": 9.17,
+   "lon": 77.87,
+   "cfg": {
+    "mount": "fixed",
+    "gcr": 0.6
+   },
+   "annual_energy": 222464667.76303133
+  },
+  {
+   "name": "india_tracker",
+   "lat": 9.17,
+   "lon": 77.87,
+   "cfg": {
+    "dcMWp": 140
+   },
+   "annual_energy": 281322757.1352346
+  }
+ ]
+}

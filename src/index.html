@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Concept-stage solar energy yield in the browser: real weather years, SAM's photovoltaic model, and a hand-off to LossStack and WattOdds.">
+<title>SolarYield</title>
+<meta name="claude:search" content="SolarYield is a concept-stage solar energy yield calculator. Pick a site and a plant (tracker or fixed tilt, DC and AC size, modules), and every hour of each weather year runs through SAM's photovoltaic model in the browser. It shows P50 to P99, losses, monthly energy and a design comparison, and saves a project file for LossStack and WattOdds.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='%23d9480f'><circle cx='32.0' cy='6.0' r='4.2'/><circle cx='47.3' cy='11.0' r='4.2'/><circle cx='56.7' cy='24.0' r='4.2'/><circle cx='56.7' cy='40.0' r='4.2'/><circle cx='47.3' cy='53.0' r='4.2'/><circle cx='32.0' cy='58.0' r='4.2' fill-opacity='0.32'/><circle cx='16.7' cy='53.0' r='4.2' fill-opacity='0.32'/><circle cx='7.3' cy='40.0' r='4.2' fill-opacity='0.32'/><circle cx='7.3' cy='24.0' r='4.2'/><circle cx='16.7' cy='11.0' r='4.2'/><circle cx='32' cy='32' r='16.5'/></g><g fill='%23fff'><rect x='22.5' y='33' width='5' height='8' rx='1.6'/><rect x='29.5' y='28' width='5' height='13' rx='1.6'/><rect x='36.5' y='23' width='5' height='18' rx='1.6'/></g></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Atkinson+Hyperlegible+Next:wght@200..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><g fill="var(--accent)"><circle cx="32.0" cy="6.0" r="4.2"/><circle cx="47.3" cy="11.0" r="4.2"/><circle cx="56.7" cy="24.0" r="4.2"/><circle cx="56.7" cy="40.0" r="4.2"/><circle cx="47.3" cy="53.0" r="4.2"/><circle cx="32.0" cy="58.0" r="4.2" fill-opacity="0.32"/><circle cx="16.7" cy="53.0" r="4.2" fill-opacity="0.32"/><circle cx="7.3" cy="40.0" r="4.2" fill-opacity="0.32"/><circle cx="7.3" cy="24.0" r="4.2"/><circle cx="16.7" cy="11.0" r="4.2"/><circle cx="32" cy="32" r="16.5"/></g><g fill="#fff"><rect x="22.5" y="33" width="5" height="8" rx="1.6"/><rect x="29.5" y="28" width="5" height="13" rx="1.6"/><rect x="36.5" y="23" width="5" height="18" rx="1.6"/></g></svg>
+    <div><div class="brand-name">Solar<span class="hl">Yield</span></div><div class="brand-sub">concept-stage solar yield · real weather years</div></div>
+  </div>
+  <nav class="actions" aria-label="Other tools"><a class="btn wide" href="https://lossstack.coderenewables.com" target="_blank" rel="noopener">LossStack</a><a class="btn wide" href="https://wattodds.coderenewables.com" target="_blank" rel="noopener">WattOdds</a><a class="btn" href="https://github.com/coderenewables/solar-concept-study" target="_blank" rel="noopener">Source</a></nav>
+</div></header>
+
+<div class="wrap">
+  <div class="intro">
+    <div class="eyebrow">Solar PV · concept stage</div>
+    <h1>What will this solar plant produce?</h1>
+    <p class="lede">Pick a place and a few plant choices. Every hour of every weather year runs through SAM's photovoltaic model on your device, and the result opens in LossStack and WattOdds.</p>
+  </div>
+  <div class="grid">
+    <div class="stack inputs">
+      <section class="panel" aria-labelledby="hWx">
+        <h2 id="hWx">1. Site and weather</h2>
+        <div class="fields">
+          <div class="field"><label for="lat">Latitude</label><div class="inp"><input id="lat" inputmode="text" autocomplete="off" placeholder="9.17"><span class="unit">°N</span></div></div>
+          <div class="field"><label for="lon">Longitude</label><div class="inp"><input id="lon" inputmode="text" autocomplete="off" placeholder="77.87"><span class="unit">°E</span></div></div>
+          <div class="field"><label for="y0">First year</label><div class="inp"><input id="y0" type="number" min="2001" step="1"></div></div>
+          <div class="field"><label for="y1">Last year</label><div class="inp"><input id="y1" type="number" min="2001" step="1"></div></div>
+        </div>
+        <div class="btns"><button class="btn primary" id="nasa" type="button">Get free NASA weather</button><label class="btn filebtn"><input id="file" type="file" accept=".csv,.json,.epw,.txt,.tsv">Open a file</label></div>
+        <p class="note" id="wxNote" role="status" style="margin-top:8px">NASA POWER is satellite data on a grid of about 100 km, so use it for screening. For a better file, open <a id="pvgis" target="_blank" rel="noopener">PVGIS hourly data</a> or bring your own.</p>
+        <div id="wxProg" hidden style="margin-top:8px"><div class="bar"><i></i></div></div>
+        <div id="wxCard" style="margin-top:12px"></div>
+        <details style="margin-top:8px"><summary>Files this page reads</summary><p class="note">Hourly, 30 or 15-minute files from PVGIS (slope 0, with radiation components), NASA POWER, NSRDB, NREL TMY3, EPW, Solargis, SolarAnywhere, or any CSV with a date, a time, GHI and air temperature. DNI, DHI and wind speed are used when present. A project file saved here opens the same way.</p></details>
+      </section>
+
+      <section class="panel" aria-labelledby="hPl">
+        <h2 id="hPl">2. Plant</h2>
+        <div class="fields">
+          <div class="field"><label for="dcMWp">DC capacity</label><div class="inp"><input id="dcMWp" type="number" min="0.01" step="any"><span class="unit">MWp</span></div></div>
+          <div class="field"><label for="acMW">AC capacity</label><div class="inp"><input id="acMW" type="number" min="0.01" step="any"><span class="unit">MW</span></div></div>
+          <p class="note field full" id="dcac"></p>
+          <div class="field full"><span class="lab" id="mLab">Mounting</span><div class="seg" role="radiogroup" aria-labelledby="mLab"><label><input type="radio" name="mount" value="tracker"><span>Single-axis tracker</span></label><label><input type="radio" name="mount" value="fixed"><span>Fixed tilt</span></label></div></div>
+          <div class="field fx"><label for="tilt">Tilt</label><div class="inp"><input id="tilt" type="number" min="0" max="60" step="any"><span class="unit">°</span></div></div>
+          <div class="field fx"><label for="azimuth">Facing (180 = south)</label><div class="inp"><input id="azimuth" type="number" min="0" max="360" step="any"><span class="unit">°</span></div></div>
+          <div class="field"><label for="gcr">Ground cover ratio</label><div class="inp"><input id="gcr" type="number" min="0.15" max="0.9" step="0.01"></div></div>
+          <div class="field tr"><label for="rotlim">Rotation limit</label><div class="inp"><input id="rotlim" type="number" min="20" max="85" step="any"><span class="unit">°</span></div></div>
+          <div class="field fx"><label for="albedo2">Ground albedo</label><div class="inp"><input id="albedo2" data-k="albedo" type="number" min="0.05" max="0.9" step="0.01"></div></div>
+          <div class="field full"><label for="modType">Modules</label><div class="inp"><select id="modType"></select></div></div>
+        </div>
+        <details style="margin-top:12px"><summary>Loss and cooling inputs</summary>
+          <div class="fields">
+            <div class="field"><label for="soiling">Soiling</label><div class="inp"><input id="soiling" type="number" min="0" max="30" step="any"><span class="unit">%</span></div></div>
+            <div class="field"><label for="lid">Light-induced (LID)</label><div class="inp"><input id="lid" type="number" min="0" max="15" step="any"><span class="unit">%</span></div></div>
+            <div class="field"><label for="mismatch">Mismatch</label><div class="inp"><input id="mismatch" type="number" min="0" max="30" step="any"><span class="unit">%</span></div></div>
+            <div class="field"><label for="dcWiring">DC wiring</label><div class="inp"><input id="dcWiring" type="number" min="0" max="30" step="any"><span class="unit">%</span></div></div>
+            <div class="field"><label for="acLoss">AC cables, transformer</label><div class="inp"><input id="acLoss" type="number" min="0" max="30" step="any"><span class="unit">%</span></div></div>
+            <div class="field tr"><label for="albedo">Ground albedo</label><div class="inp"><input id="albedo" type="number" min="0.05" max="0.9" step="0.01"></div></div>
+            <div class="field"><label for="uc">Heat loss factor, Uc</label><div class="inp"><input id="uc" type="number" min="10" max="60" step="any"><span class="unit">W/m²K</span></div></div>
+            <div class="field"><label for="uv">Wind part, Uv</label><div class="inp"><input id="uv" type="number" min="0" max="10" step="any"><span class="unit">×&nbsp;m/s</span></div></div>
+          </div>
+          <p class="note">Module cooling starts at 29 and 0, PVsyst's defaults for open racks.</p>
+          <p class="note">The losses start at WattOdds' own generic values. Shading, reflection, bifacial gain, temperature, low light, inverter and clipping losses come from the simulation.</p>
+        </details>
+      </section>
+    </div>
+
+    <div class="stack" id="out" aria-live="off">
+      <div id="status" role="status" class="panel"><p class="note" id="stText">Loading SAM…</p><div class="bar" style="margin-top:8px"><i id="stBar"></i></div></div>
+      <div id="res" class="stack dim" hidden>
+        <div id="banner"></div>
+        <div class="kpis" id="kpis"></div>
+        <section class="panel" aria-labelledby="hHand">
+          <h2 id="hHand">3. Take it further</h2>
+          <div class="fields no-print"><div class="field full"><label for="name">Project name</label><div class="inp"><input id="name" maxlength="120" autocomplete="off" placeholder="Solar concept" style="font-family:var(--f-body)"></div></div></div>
+          <div class="btns no-print"><button class="btn primary" type="button" id="toLS" hidden>Open in LossStack</button><button class="btn primary" type="button" id="toWO" hidden>Open in WattOdds</button><button class="btn" type="button" id="dlProj">Download project file</button><button class="btn" type="button" id="dlHour">Hourly output (CSV)</button><button class="btn" type="button" id="print">Print</button></div>
+          <p class="note" id="handNote" style="margin-top:10px"></p><p class="note err" id="handErr" role="alert" hidden></p>
+        </section>
+        <section class="panel" aria-labelledby="hLoss"><h3 id="hLoss">Where the energy goes</h3><p class="note" id="lossNote"></p><div class="loss" id="loss"></div><div class="legend"><span><i style="background:var(--loss)"></i>Loss, simulated or your input</span><span id="lgGain"><i style="background:var(--gain)"></i>Gain</span><span><i style="background:var(--rest)"></i>Starting value, not simulated: set it in LossStack</span></div></section>
+        <div class="two">
+          <section class="panel" aria-labelledby="hP"><h3 id="hP">How sure is it?</h3><p class="note" id="pNote"></p><div class="scroll"><table id="ptab" style="margin-top:8px"></table></div>
+            <div class="field no-print" style="margin-top:12px"><label for="sat">Irradiance data quality</label><div class="inp"><select id="sat"></select></div></div></section>
+          <section class="panel" aria-labelledby="hD"><h3 id="hD">What drives the uncertainty</h3><p class="note">Share of the variance, averaged over 10 years.</p><div class="drv" id="drv"></div></section>
+          <section class="panel" id="moPanel" aria-labelledby="hM"><h3 id="hM">Net energy by month</h3><p class="note">GWh in a typical year, at the site's clock.</p><div id="month"></div></section>
+          <section class="panel" id="yrPanel" aria-labelledby="hY"><h3 id="hY">Year to year</h3><p class="note" id="yNote"></p><div id="year"></div></section>
+        </div>
+        <section class="panel" aria-labelledby="hS">
+          <h3 id="hS">Compare designs</h3><p class="note" id="sNote"></p>
+          <div class="btns no-print" style="margin-top:10px"><button class="btn" type="button" id="sweep">Run 25 designs</button><div class="inp" id="sMetricBox" hidden><select id="sMetric" aria-label="Value shown"><option value="gwh">Net energy, GWh a year</option><option value="spec">Specific yield, kWh/kWp</option><option value="clip">Clipping loss, %</option></select></div></div>
+          <div id="sProg" hidden style="margin-top:10px"><div class="bar"><i></i></div></div><div class="scroll" id="heat"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <footer>Part of the <a href="https://coderenewables.com" target="_blank" rel="noopener">CodeRenewables</a> suite. The plant model is the <a href="https://github.com/NatLabRockies/ssc" target="_blank" rel="noopener">SAM simulation core</a> (<span id="ssc"></span>) from the National Laboratory of the Rockies, formerly NREL, compiled for the browser. The laboratory did not make or endorse this page. Everything runs on your device. The site's coordinates go to NASA only when you press "Get free NASA weather". Apache-2.0 licensed, source on <a href="https://github.com/coderenewables/solar-concept-study" target="_blank" rel="noopener">GitHub</a>. <button class="linkbtn no-print" type="button" id="lic" style="padding:0;font-size:inherit">Third-party licences</button></footer>
+</div>
+<dialog id="licBox" aria-label="Third-party licences"><form method="dialog"><button class="btn">Close</button></form><pre id="licText"></pre></dialog>
+<div id="tip" hidden></div>
+<!--SCRIPTS-->
+</body>
+</html>
