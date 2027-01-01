@@ -14,5 +14,5 @@ const parts = [
   js('js-sample', 'vendor/solarnudge-sample.js'), js('js-weather', 'src/weather.js'), js('js-sam', 'src/sam.js'), js('js-presets', 'src/presets.js'), js('js-plant', 'src/plant.js'), js('js-handoff', 'src/handoff.js'), js('js-app', 'src/app.js'),
 ];
 const html = read('src/index.html').replace('/*STYLES*/', () => read('src/styles.css')).replace('<!--SCRIPTS-->', () => parts.join('\n'));
-fs.mkdirSync(at('dist'), { recursive: true }); fs.writeFileSync(at('dist/index.html'), html);
+fs.mkdirSync(at('dist'), { recursive: true }); fs.writeFileSync(at('dist/index.html'), html); fs.copyFileSync(at('src/_headers'), at('dist/_headers'));
 console.log(`dist/index.html ${(html.length / 1e6).toFixed(2)} MB`);

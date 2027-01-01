@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // A static site without a script: Cloudflare serves the files in `dist`, and only those.
+  "name": "solar-concept-study",
+  "compatibility_date": "2026-11-01",
+  // Needs only Node, no packages. Every deploy builds the page from `src`, so the site cannot lag behind it.
+  "build": { "command": "node build.js" },
+  "assets": { "directory": "dist", "not_found_handling": "none" },
+  "routes": [
+    { "pattern": "solaryield.coderenewables.com", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": true
+}

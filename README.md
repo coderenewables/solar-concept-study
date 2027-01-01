@@ -53,6 +53,15 @@ node tools/dump-cases.js DIR && python tools/check_pysam.py DIR    # against des
 
 `SUITE=folder node tests/run.js` also checks that the vendored engines match the checkouts in that folder. Copy them again when LossStack or WattOdds changes.
 
+## Hosting
+
+The site is a Cloudflare Worker without a script: it only serves `dist`. `wrangler.jsonc` holds its settings, including the address `solaryield.coderenewables.com`.
+
+- **On every push to `main`:** in the Cloudflare dashboard, Workers & Pages > Create application > import this repository, keep the name `solar-concept-study`, leave the build command empty and use the deploy command `npx wrangler deploy`.
+- **By hand:** `npx wrangler login` (once), then `npx wrangler deploy`.
+
+The address matters: the shared project works only on `*.coderenewables.com`.
+
 ## Shared project
 
 The suite protocol has no section for this tool, and v1 is frozen. So this page writes the `lossstack` and `wattodds` sections, only in a project it has just created. It writes to that project again only if neither section has changed since.
